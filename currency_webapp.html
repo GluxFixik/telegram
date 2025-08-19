@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>Конвертер валют</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      background: linear-gradient(135deg, #23283a 0%, #4f8cff 100%);
+      min-height: 100vh;
+      margin: 0;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+    .container {
+      background: rgba(24, 28, 36, 0.97);
+      border-radius: 22px;
+      box-shadow: 0 8px 32px #0005;
+      padding: 40px 28px 32px 28px;
+      max-width: 390px;
+      width: 100%;
+      text-align: center;
+      position: relative;
+      animation: fadeInUp 1s cubic-bezier(.23,1.01,.32,1) 0s 1;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .container h2 {
+      margin-bottom: 24px;
+      font-size: 2em;
+      letter-spacing: 1px;
+      font-weight: 700;
+    }
+    .currency-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    input[type=number] {
+      flex: 1;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      font-size: 1.1em;
+      background: #23283a;
+      color: #fff;
+      outline: none;
+      transition: box-shadow 0.2s;
+      box-shadow: 0 2px 8px #0002;
+    }
+    input[type=number]:focus {
+      box-shadow: 0 0 0 2px #4f8cff;
+    }
+    /* Убираем стрелочки у input[type=number] */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+    .custom-select {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+    select {
+      width: 100%;
+      padding: 12px 40px 12px 12px;
+      border-radius: 10px;
+      border: none;
+      font-size: 1.1em;
+      background: #23283a;
+      color: #fff;
+      appearance: none;
+      outline: none;
+      box-shadow: 0 2px 8px #0002;
+      transition: box-shadow 0.2s, border-color 0.2s, background 0.2s;
+      cursor: pointer;
+    }
+    select:focus {
+      box-shadow: 0 0 0 2px #4f8cff;
+      border-color: #4f8cff;
+      background: #23283a;
+    }
+    select:hover {
+      background: #29304a;
+    }
+    .custom-select::after {
+      content: '\25BC';
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: #4f8cff;
+      font-size: 1.1em;
+      transition: color 0.2s;
+    }
+    /* Анимация для выпадающего списка (только для Chrome/Edge/Safari) */
+    select:focus > option {
+      transition: background 0.2s, color 0.2s;
+    }
+    button {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(90deg, #4f8cff 0%, #2563eb 100%);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.1em;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 14px;
+      transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+      box-shadow: 0 2px 8px #0002;
+      letter-spacing: 0.5px;
+      animation: btnAppear 1.2s cubic-bezier(.23,1.01,.32,1) 0s 1;
+    }
+    @keyframes btnAppear {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    button:hover {
+      background: linear-gradient(90deg, #2563eb 0%, #4f8cff 100%);
+      transform: translateY(-2px) scale(1.04);
+      box-shadow: 0 4px 16px #0003;
+    }
+    .result {
+      margin-top: 28px;
+      font-size: 1.3em;
+      background: #23283a;
+      border-radius: 10px;
+      padding: 16px;
+      min-height: 32px;
+      box-shadow: 0 2px 8px #0002;
+      letter-spacing: 1px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.5s, transform 0.5s;
+      will-change: opacity, transform;
+    }
+    .result.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .logo {
+      position: absolute;
+      top: -32px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #4f8cff;
+      border-radius: 50%;
+      width: 64px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 16px #0003;
+      font-size: 2.2em;
+      border: 4px solid #23283a;
+      animation: logoPop 1.2s cubic-bezier(.23,1.01,.32,1) 0s 1;
+      transition: transform 0.3s;
+    }
+    .logo:hover {
+      transform: translateX(-50%) rotate(20deg) scale(1.08);
+    }
+    @keyframes logoPop {
+      from { opacity: 0; transform: translateX(-50%) scale(0.7); }
+      to { opacity: 1; transform: translateX(-50%) scale(1); }
+    }
+    @media (max-width: 500px) {
+      .container { padding: 18px 6px 18px 6px; }
+      .logo { width: 48px; height: 48px; font-size: 1.5em; top: -24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="logo">💱</div>
+    <h2>Конвертер валют</h2>
+    <div class="currency-row">
+      <input type="number" id="amount" placeholder="Сума" min="0" step="any">
+    </div>
+    <div class="currency-row">
+      <div class="custom-select">
+        <select id="from">
+          <option value="UAH">UAH</option>
+          <option value="USD">USD</option>
+          <option value="EUR">EUR</option>
+          <option value="PLN">PLN</option>
+        </select>
+      </div>
+      <span style="align-self:center; font-size:1.3em;">→</span>
+      <div class="custom-select">
+        <select id="to">
+          <option value="USD">USD</option>
+          <option value="UAH">UAH</option>
+          <option value="EUR">EUR</option>
+          <option value="PLN">PLN</option>
+        </select>
+      </div>
+    </div>
+    <button onclick="convert()">Конвертувати</button>
+    <div class="result" id="result"></div>
+  </div>
+  <script>
+    function showResult(text) {
+      const res = document.getElementById('result');
+      res.innerText = text;
+      res.classList.add('visible');
+    }
+    function hideResult() {
+      const res = document.getElementById('result');
+      res.classList.remove('visible');
+    }
+    async function convert() {
+      const amount = document.getElementById('amount').value;
+      const from = document.getElementById('from').value;
+      const to = document.getElementById('to').value;
+      if (!amount || amount <= 0) {
+        showResult('Введіть суму!');
+        return;
+      }
+      showResult('Завантаження...');
+      try {
+        const res = await fetch(`https://v6.exchangerate-api.com/v6/ef67f88837b2589be4f5c3e1/pair/${from}/${to}`);
+        const data = await res.json();
+        if (data.result === 'success') {
+          const converted = (parseFloat(amount) * data.conversion_rate).toFixed(2);
+          showResult(`${amount} ${from} = ${converted} ${to}`);
+        } else {
+          showResult('Помилка отримання курсу валют!');
+        }
+      } catch (e) {
+        showResult('Помилка з’єднання!');
+      }
+    }
+    // Скрывать результат при изменении суммы или валют
+    document.getElementById('amount').addEventListener('input', hideResult);
+    document.getElementById('from').addEventListener('change', hideResult);
+    document.getElementById('to').addEventListener('change', hideResult);
+  </script>
+</body>
+</html> 
